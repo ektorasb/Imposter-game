@@ -29,6 +29,8 @@ main{max-width:760px;margin:0 auto;padding:0 calc(12px + env(safe-area-inset-rig
 .hero{color:#fff;text-align:center;padding:8px 0 18px}
 .hero svg{width:min(190px,46vw);height:auto;display:block;margin:0 auto 6px}
 .hero h2{font-size:clamp(32px,9vw,50px)}
+.hero.mad h2{font-size:clamp(48px,15vw,84px);color:var(--y)}
+@media(prefers-reduced-motion:no-preference){.hero.mad h2{animation:shake .6s ease-in-out 2}@keyframes shake{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}}
 .hero p{margin:6px auto 0;max-width:30em;color:#ffdfe4}
 h2.t{font-size:28px;margin-bottom:6px}
 h3{font-size:18px;margin:22px 0 8px}
@@ -142,8 +144,27 @@ function pool(){
 function impCount(){const n=S.players.length;return S.imps==='auto'?Math.min(autoImps(n),maxImps(n)):Math.min(+S.imps,maxImps(n))}
 function names(){return S.players.map(p=>p.trim()).filter(Boolean)}
 
+// Secret Madness round: 2% per new deal. Once it happens, it stays off for that group
+// until more than half of the names on the list are new.
+const norm=n=>n.trim().toLowerCase();
+function madAllowed(ps){
+  if(!S.madLock)return true;
+  const old=new Set(S.madLock.map(norm)),fresh=ps.filter(n=>!old.has(norm(n))).length;
+  if(fresh/ps.length>0.5){S.madLock=null;return true}
+  return false;
+}
+function madWords(n){
+  const byCat=CATS.map(c=>shuffle(PACKS[c].map(p=>({w:p[0],c}))));const out=[];
+  for(let i=0;out.length<n;i++){const cats=shuffle(byCat.filter(l=>l.length));if(!cats.length)break;cats.slice(0,n-out.length).forEach(l=>out.push(l.pop()))}
+  return shuffle(out);
+}
 function start(){
   const ps=names();S.players=ps;
+  if(ps.length>=3&&madAllowed(ps)&&Math.random()<0.02){
+    const ws=madWords(ps.length);S.madLock=ps.slice();
+    S.g={mad:true,word:'',cousin:'',cat:'',roles:ps.map((n,i)=>({n,imp:false,out:false,w:ws[i].w,c:ws[i].c})),deal:0,shown:false,round:1,starter:0,sel:null,last:null,log:[],winner:null,how:''};
+    S.g.starter=pickStarter();S.screen='deal';return;
+  }
   const w=shuffle(pool())[0];const k=impCount();
   const impSet=new Set(shuffle(ps.map((_,i)=>i)).slice(0,k));
   S.g={word:w.w,cousin:w.k,cat:w.c,roles:ps.map((n,i)=>({n,imp:impSet.has(i),out:false})),deal:0,shown:false,round:1,starter:0,sel:null,last:null,log:[],winner:null,how:''};
@@ -153,6 +174,7 @@ function start(){
 function alive(){return S.g.roles.filter(r=>!r.out)}
 function pickStarter(){const a=alive();return S.g.roles.indexOf(a[Math.random()*a.length|0])}
 function check(){
+  if(S.g.mad){if(alive().length>2)return false;const g=S.g;g.winner='mad';g.how='Everyone had a different word. There were no imposters.';alive().forEach(r=>S.scores[r.n]=(S.scores[r.n]||0)+0.5);S.screen='end';return true}
   const a=alive(),i=a.filter(r=>r.imp).length,c=a.length-i;
   if(i===0)return end('civ','Every imposter was caught.');
   if(i>=c)return end('imp','The imposters now match or outnumber the civilians.');
@@ -197,16 +219,16 @@ deal(){
   const dots=`<div class="dots">${g.roles.map((_,i)=>`<i class="${i<=g.deal?'on':''}"></i>`).join('')}</div>`;
   if(!g.shown)return `<div class="stage"><div class="pass"><p class="m">Pass the phone to</p><div class="big">${esc(r.n)}</div><p class="m">Make sure nobody else can see the screen.</p></div>
     <button class="go" id="show" type="button">I'm ${esc(r.n)}, show me</button>${dots}</div>`;
-  const imp=r.imp&&!S.cousin, word=r.imp?g.cousin:g.word, l=g.view||S.lang, u=UI[l];
+  const imp=r.imp&&!S.cousin, word=g.mad?r.w:r.imp?g.cousin:g.word, cat=g.mad?r.c:g.cat, l=g.view||S.lang, u=UI[l];
   return `<div class="stage"><div class="chips langs" role="group" aria-label="Language">${LANGS.map(([k,n])=>`<button type="button" class="chip" data-lang="${k}" aria-pressed="${l===k}">${n}</button>`).join('')}</div>
-  <div class="secret ${imp?'imp':'civ'}" lang="${l}">${imp?`<small>${esc(u.you(r.n))}</small><div class="big">${u.imp}</div><small>${u.cat}: <b>${esc(tw(g.cat,l))}</b>. ${u.blend}</small>`:`<small>${esc(u.sec(r.n))}</small>${big(tw(word,l))}<small>${u.cat}: ${esc(tw(g.cat,l))}</small>`}</div>
+  <div class="secret ${imp?'imp':'civ'}" lang="${l}">${imp?`<small>${esc(u.you(r.n))}</small><div class="big">${u.imp}</div><small>${u.cat}: <b>${esc(tw(g.cat,l))}</b>. ${u.blend}</small>`:`<small>${esc(u.sec(r.n))}</small>${big(tw(word,l))}<small>${u.cat}: ${esc(tw(cat,l))}</small>`}</div>
   <button class="go" id="hide" type="button">${last?'Hide and start the round':'Hide and pass on'}</button>${dots}</div>`;
 },
 clue(){
   const g=S.g,a=alive(),si=a.indexOf(g.roles[g.starter]),order=a.slice(si).concat(a.slice(0,si));
   return `<div class="stage"><h2 class="t">Round ${g.round}: clues</h2><p class="m">Go around once. Each person says one word linked to the secret. Too obvious helps the imposter, too vague looks guilty.</p>
   <ol class="order">${order.map((r,i)=>`<li class="${i?'':'first'}">${esc(r.n)}${i?'':' starts'}</li>`).join('')}</ol>
-  <h3>Discuss</h3><p class="m">Call out hesitant answers, contradictions or clues that don't fit ${esc(g.cat)}.</p>
+  <h3>Discuss</h3><p class="m">Call out hesitant answers, contradictions or clues that don't quite fit the category.</p>
   <div class="timer"><div class="big" id="clock"></div></div>
   <div class="tbtn"><button type="button" id="tgo"></button><button type="button" id="treset">Reset</button></div>
   <button class="go" id="tovote" type="button">Go to the vote</button>
@@ -233,6 +255,12 @@ guess(){
 },
 end(){
   const g=S.g,civ=g.winner==='civ';
+  if(g.mad)return `<section class="hero mad">${face('sly')}<h2>MADNESS!</h2><p>${esc(g.how)} You've been voting out innocent people all along.</p></section>
+  <div class="stage"><h2 class="t">Everyone's word</h2><table><thead><tr><th>Player</th><th>Their word</th></tr></thead><tbody>${g.roles.map(r=>`<tr><td>${esc(r.n)}${r.out?' (out)':' <b>· last two</b>'}</td><td><b>${esc(tw(r.w,S.lang))}</b></td></tr>`).join('')}</tbody></table>
+  <p class="note">The last two players standing get half a point each.</p>
+  ${board()}
+  <button class="go" id="again" type="button">Play again with the same players</button>
+  <button class="alt" id="tosetup" type="button">Change players or rules</button></div>`;
   return `<section class="hero">${civ?civFace:face('sly')}<h2>${civ?'Civilians win':'Imposters win'}</h2><p>${esc(g.how)}</p></section>
   <div class="stage"><div class="secret civ"><small>The secret word was</small>${big(tw(g.word,S.lang))}<small>${esc(tw(g.cat,S.lang))}${S.cousin?' · imposters had: '+esc(tw(g.cousin,S.lang)):''}</small></div>
   <table><thead><tr><th>Player</th><th>Role</th></tr></thead><tbody>${g.roles.map(r=>`<tr><td>${esc(r.n)}${r.out?' (out)':''}</td><td><span class="tag ${r.imp?'imp':'civ'}">${r.imp?'Imposter':'Civilian'}</span></td></tr>`).join('')}</tbody></table>
