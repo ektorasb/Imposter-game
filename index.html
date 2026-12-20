@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--red:#7a1022;--red2:#a3182f;--deep:#3d0711;--y:#ffd23f;--bg:light-dark(#fff,#160407);--card:light-dark(#fff,#24080d);--ink:light-dark(#1b0a0d,#fbeff1);--mute:light-dark(#6d5559,#c7a9ae);--line:light-dark(#ecd9dc,#4a1620)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -53,6 +53,8 @@ textarea{min-height:90px}
 .facts div{background:var(--line);border-radius:14px;padding:10px;text-align:center}
 .facts b{display:block;font:28px "Archivo Black",sans-serif}.facts span{font-size:13px;color:var(--mute)}
 .secret{border-radius:20px;padding:28px 18px;text-align:center;margin:16px 0;min-height:240px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.langs{justify-content:center;margin-bottom:4px;flex-wrap:nowrap;gap:6px}.langs .chip{padding:0 12px;font-size:15px;flex:1 1 0;max-width:130px}
+[lang=el] .big{font-family:Inter,system-ui,sans-serif;font-weight:800;letter-spacing:-.02em}
 .secret.civ{background:#fff3c4;color:#3a2a00}
 .secret.imp{background:var(--deep);color:#fff}
 .secret .big{font-size:clamp(34px,11vw,58px);overflow-wrap:anywhere}
@@ -107,6 +109,13 @@ Home:[["Toothbrush","Hairbrush"],["Pillow","Blanket"],["Fridge","Freezer"],["Mir
 Movies:[["Superhero","Villain"],["Zombie","Vampire"],["Pirate","Viking"],["Robot","Alien"],["Cowboy","Knight"],["Wizard","Witch"],["Spy","Detective"],["Dinosaur","Dragon"],["Ghost","Skeleton"],["Mermaid","Fairy"],["Ninja","Samurai"],["Princess","Queen"]]
 };
 const CATS=Object.keys(PACKS);
+const TR={"Food": ["Φαγητό", "Nourriture"], "Animals": ["Ζώα", "Animaux"], "Places": ["Μέρη", "Lieux"], "Jobs": ["Επαγγέλματα", "Métiers"], "Sports": ["Αθλήματα", "Sports"], "Home": ["Σπίτι", "Maison"], "Movies": ["Ταινίες", "Cinéma"], "Custom": ["Δικές σας λέξεις", "Vos mots"], "Pizza": ["Πίτσα", "Pizza"], "Flatbread": ["Πίτα", "Galette"], "Sushi": ["Σούσι", "Sushi"], "Sashimi": ["Σασίμι", "Sashimi"], "Pancakes": ["Τηγανίτες", "Pancakes"], "Waffles": ["Βάφλες", "Gaufres"], "Burger": ["Μπέργκερ", "Burger"], "Sandwich": ["Σάντουιτς", "Sandwich"], "Ice cream": ["Παγωτό", "Glace"], "Frozen yogurt": ["Παγωμένο γιαούρτι", "Yaourt glacé"], "Spaghetti": ["Σπαγγέτι", "Spaghetti"], "Noodles": ["Νουντλς", "Nouilles"], "Taco": ["Τάκο", "Taco"], "Burrito": ["Μπουρίτο", "Burrito"], "Croissant": ["Κρουασάν", "Croissant"], "Bagel": ["Μπέιγκελ", "Bagel"], "Popcorn": ["Ποπκόρν", "Pop-corn"], "Chips": ["Πατατάκια", "Chips"], "Chocolate": ["Σοκολάτα", "Chocolat"], "Caramel": ["Καραμέλα", "Caramel"], "Soup": ["Σούπα", "Soupe"], "Stew": ["Στιφάδο", "Ragoût"], "Salad": ["Σαλάτα", "Salade"], "Coleslaw": ["Λαχανοσαλάτα", "Salade de chou"], "Penguin": ["Πιγκουίνος", "Pingouin"], "Puffin": ["Θαλασσοψιττακός", "Macareux"], "Lion": ["Λιοντάρι", "Lion"], "Tiger": ["Τίγρης", "Tigre"], "Dolphin": ["Δελφίνι", "Dauphin"], "Shark": ["Καρχαρίας", "Requin"], "Giraffe": ["Καμηλοπάρδαλη", "Girafe"], "Camel": ["Καμήλα", "Chameau"], "Owl": ["Κουκουβάγια", "Hibou"], "Eagle": ["Αετός", "Aigle"], "Kangaroo": ["Καγκουρό", "Kangourou"], "Rabbit": ["Κουνέλι", "Lapin"], "Octopus": ["Χταπόδι", "Pieuvre"], "Squid": ["Καλαμάρι", "Calmar"], "Elephant": ["Ελέφαντας", "Éléphant"], "Rhino": ["Ρινόκερος", "Rhinocéros"], "Frog": ["Βάτραχος", "Grenouille"], "Toad": ["Φρύνος", "Crapaud"], "Bee": ["Μέλισσα", "Abeille"], "Wasp": ["Σφήκα", "Guêpe"], "Horse": ["Άλογο", "Cheval"], "Donkey": ["Γάιδαρος", "Âne"], "Snake": ["Φίδι", "Serpent"], "Lizard": ["Σαύρα", "Lézard"], "Beach": ["Παραλία", "Plage"], "Lake": ["Λίμνη", "Lac"], "Airport": ["Αεροδρόμιο", "Aéroport"], "Train station": ["Σιδηροδρομικός σταθμός", "Gare"], "Library": ["Βιβλιοθήκη", "Bibliothèque"], "Bookshop": ["Βιβλιοπωλείο", "Librairie"], "Hospital": ["Νοσοκομείο", "Hôpital"], "Pharmacy": ["Φαρμακείο", "Pharmacie"], "Cinema": ["Σινεμά", "Cinéma"], "Theatre": ["Θέατρο", "Théâtre"], "Zoo": ["Ζωολογικός κήπος", "Zoo"], "Farm": ["Φάρμα", "Ferme"], "Gym": ["Γυμναστήριο", "Salle de sport"], "Stadium": ["Γήπεδο", "Stade"], "Museum": ["Μουσείο", "Musée"], "Art gallery": ["Γκαλερί τέχνης", "Galerie d'art"], "Supermarket": ["Σούπερ μάρκετ", "Supermarché"], "Market": ["Λαϊκή αγορά", "Marché"], "Castle": ["Κάστρο", "Château fort"], "Palace": ["Παλάτι", "Palais"], "School": ["Σχολείο", "École"], "University": ["Πανεπιστήμιο", "Université"], "Campsite": ["Κάμπινγκ", "Camping"], "Cabin": ["Καλύβα", "Cabane"], "Doctor": ["Γιατρός", "Médecin"], "Nurse": ["Νοσηλευτής", "Infirmier"], "Pilot": ["Πιλότος", "Pilote"], "Flight attendant": ["Αεροσυνοδός", "Hôtesse de l'air"], "Chef": ["Σεφ", "Chef cuisinier"], "Baker": ["Φούρναρης", "Boulanger"], "Teacher": ["Δάσκαλος", "Professeur"], "Tutor": ["Ιδιαίτερος καθηγητής", "Prof particulier"], "Firefighter": ["Πυροσβέστης", "Pompier"], "Police officer": ["Αστυνομικός", "Policier"], "Dentist": ["Οδοντίατρος", "Dentiste"], "Optician": ["Οπτικός", "Opticien"], "Farmer": ["Αγρότης", "Agriculteur"], "Gardener": ["Κηπουρός", "Jardinier"], "Plumber": ["Υδραυλικός", "Plombier"], "Electrician": ["Ηλεκτρολόγος", "Électricien"], "Astronaut": ["Αστροναύτης", "Astronaute"], "Scientist": ["Επιστήμονας", "Scientifique"], "Lawyer": ["Δικηγόρος", "Avocat"], "Judge": ["Δικαστής", "Juge"], "Barber": ["Κουρέας", "Barbier"], "Stylist": ["Κομμωτής", "Coiffeur"], "Journalist": ["Δημοσιογράφος", "Journaliste"], "Author": ["Συγγραφέας", "Écrivain"], "Football": ["Ποδόσφαιρο", "Football"], "Rugby": ["Ράγκμπι", "Rugby"], "Tennis": ["Τένις", "Tennis"], "Badminton": ["Μπάντμιντον", "Badminton"], "Basketball": ["Μπάσκετ", "Basket"], "Volleyball": ["Βόλεϊ", "Volley"], "Swimming": ["Κολύμπι", "Natation"], "Diving": ["Καταδύσεις", "Plongeon"], "Golf": ["Γκολφ", "Golf"], "Mini golf": ["Μίνι γκολφ", "Minigolf"], "Boxing": ["Πυγμαχία", "Boxe"], "Wrestling": ["Πάλη", "Lutte"], "Skiing": ["Σκι", "Ski"], "Snowboarding": ["Σνόουμπορντ", "Snowboard"], "Cycling": ["Ποδηλασία", "Cyclisme"], "Running": ["Τρέξιμο", "Course à pied"], "Baseball": ["Μπέιζμπολ", "Baseball"], "Cricket": ["Κρίκετ", "Cricket"], "Surfing": ["Σέρφινγκ", "Surf"], "Sailing": ["Ιστιοπλοΐα", "Voile"], "Bowling": ["Μπόουλινγκ", "Bowling"], "Darts": ["Βελάκια", "Fléchettes"], "Chess": ["Σκάκι", "Échecs"], "Checkers": ["Ντάμα", "Dames"], "Toothbrush": ["Οδοντόβουρτσα", "Brosse à dents"], "Hairbrush": ["Βούρτσα μαλλιών", "Brosse à cheveux"], "Pillow": ["Μαξιλάρι", "Oreiller"], "Blanket": ["Κουβέρτα", "Couverture"], "Fridge": ["Ψυγείο", "Frigo"], "Freezer": ["Καταψύκτης", "Congélateur"], "Mirror": ["Καθρέφτης", "Miroir"], "Window": ["Παράθυρο", "Fenêtre"], "Candle": ["Κερί", "Bougie"], "Lamp": ["Λάμπα", "Lampe"], "Umbrella": ["Ομπρέλα", "Parapluie"], "Raincoat": ["Αδιάβροχο", "Imperméable"], "Scissors": ["Ψαλίδι", "Ciseaux"], "Knife": ["Μαχαίρι", "Couteau"], "Clock": ["Ρολόι τοίχου", "Horloge"], "Watch": ["Ρολόι χειρός", "Montre"], "Sofa": ["Καναπές", "Canapé"], "Armchair": ["Πολυθρόνα", "Fauteuil"], "Kettle": ["Βραστήρας", "Bouilloire"], "Toaster": ["Τοστιέρα", "Grille-pain"], "Bathtub": ["Μπανιέρα", "Baignoire"], "Shower": ["Ντους", "Douche"], "Key": ["Κλειδί", "Clé"], "Lock": ["Κλειδαριά", "Serrure"], "Superhero": ["Υπερήρωας", "Super-héros"], "Villain": ["Κακός", "Méchant"], "Zombie": ["Ζόμπι", "Zombie"], "Vampire": ["Βρικόλακας", "Vampire"], "Pirate": ["Πειρατής", "Pirate"], "Viking": ["Βίκινγκ", "Viking"], "Robot": ["Ρομπότ", "Robot"], "Alien": ["Εξωγήινος", "Extraterrestre"], "Cowboy": ["Καουμπόης", "Cow-boy"], "Knight": ["Ιππότης", "Chevalier"], "Wizard": ["Μάγος", "Sorcier"], "Witch": ["Μάγισσα", "Sorcière"], "Spy": ["Κατάσκοπος", "Espion"], "Detective": ["Ντετέκτιβ", "Détective"], "Dinosaur": ["Δεινόσαυρος", "Dinosaure"], "Dragon": ["Δράκος", "Dragon"], "Ghost": ["Φάντασμα", "Fantôme"], "Skeleton": ["Σκελετός", "Squelette"], "Mermaid": ["Γοργόνα", "Sirène"], "Fairy": ["Νεράιδα", "Fée"], "Ninja": ["Νίντζα", "Ninja"], "Samurai": ["Σαμουράι", "Samouraï"], "Princess": ["Πριγκίπισσα", "Princesse"], "Queen": ["Βασίλισσα", "Reine"]};
+const LANGS=[["en","English"],["el","Ελληνικά"],["fr","Français"]];
+const tw=(w,l)=>l==="el"?(TR[w]?.[0]??w):l==="fr"?(TR[w]?.[1]??w):w;
+const UI={en:{sec:n=>`${n}, the secret word is`,cat:"Category",you:n=>`${n}, you are the`,imp:"Imposter",blend:"Blend in and figure out the word."},
+el:{sec:n=>`${n}, η μυστική λέξη είναι`,cat:"Κατηγορία",you:n=>`${n}, είσαι ο`,imp:"Απατεώνας",blend:"Κάνε τον αθώο και μάντεψε τη λέξη."},
+fr:{sec:n=>`${n}, le mot secret est`,cat:"Catégorie",you:n=>`${n}, tu es l’`,imp:"Imposteur",blend:"Fonds-toi dans la masse et devine le mot."}};
+
 const KEY='imposter-v1';
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -115,7 +124,7 @@ const big=w=>`<div class="big${String(w).length>9?' l':''}">${esc(w)}</div>`;
 const autoImps=n=>n<=5?1:n<=8?2:3;
 const maxImps=n=>Math.max(1,Math.ceil(n/2)-1);
 
-const fresh=()=>({screen:'setup',players:['Alex','Sam','Jordan','Riley','Casey'],cats:CATS.slice(),custom:'',imps:'auto',cousin:false,guess:true,secs:90,scores:{},g:null});
+const fresh=()=>({screen:'setup',players:['Alex','Sam','Jordan','Riley','Casey'],cats:CATS.slice(),custom:'',imps:'auto',cousin:false,guess:true,secs:90,lang:'en',scores:{},g:null});
 let S;
 
 const face=(mood)=>{const dx=mood==='sly'?5:-3;return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="tb"><path d="M66 118q34-12 68 0l6 50q-40 10-80 0z"/></clipPath></defs><ellipse cx="100" cy="190" rx="60" ry="6" fill="#00000033"/><path d="M84 168l-10 18h-14M116 168l12 16h14" stroke="#1a0307" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M146 92q30-4 38 30q6 34-26 38q-26 2-30-28q-2-30 18-40z" fill="#c9a26b"/><path d="M144 94q6-10 14-4" stroke="#8a6a3a" stroke-width="5" fill="none" stroke-linecap="round"/><text x="158" y="140" font-family="Archivo Black,sans-serif" font-size="30" fill="#7a1022" text-anchor="middle">?</text><path d="M66 118q34-12 68 0l6 50q-40 10-80 0z" fill="#fff"/><g clip-path="url(#tb)" fill="#1a0307"><rect x="50" y="126" width="100" height="8"/><rect x="50" y="142" width="100" height="8"/><rect x="50" y="158" width="100" height="8"/></g><path d="M132 124q14-8 18-26" stroke="#1a0307" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="100" cy="76" r="44" fill="#ffd9b3"/><path d="M56 66q4-46 44-46t44 46z" fill="#2b2b36"/><rect x="54" y="58" width="92" height="14" rx="7" fill="#3f3f4f"/><circle cx="100" cy="18" r="8" fill="#a3182f"/><path d="M54 80q46-14 92 0q2 18-14 20q-16 2-32-8q-16 10-32 8q-16-2-14-20z" fill="#1a0307"/><path d="M142 84l18-6M142 90l16 4" stroke="#1a0307" stroke-width="5" stroke-linecap="round"/><ellipse cx="80" cy="86" rx="10" ry="${mood==='sly'?5:8}" fill="#fff"/><ellipse cx="118" cy="86" rx="10" ry="${mood==='sly'?5:8}" fill="#fff"/><circle cx="${80+dx}" cy="87" r="4.5" fill="#1a0307"/><circle cx="${118+dx}" cy="87" r="4.5" fill="#1a0307"/><path d="M84 106q16 12 34 0" stroke="#7a1022" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68 124q-16 0-20-14" stroke="#1a0307" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="48" cy="106" r="8" fill="#ffd9b3"/></svg>`};
@@ -178,6 +187,7 @@ setup(){
   <label class="opt"><input type="checkbox" id="cousin"${S.cousin?' checked':''}><div><b>Close-cousin word</b><span>Imposters get a similar word instead of the category, and don't know they're the imposter.</span></div></label>
   <label class="opt"><input type="checkbox" id="guess"${S.guess?' checked':''}><div><b>Last-chance guess</b><span>A caught imposter can name the secret word to steal the win.</span></div></label>
   <div class="opt" style="display:block"><label for="secs"><b>Discussion timer</b></label><select id="secs">${[30,60,90,120,180,300].map(s=>`<option value="${s}"${S.secs==s?' selected':''}>${s<60?s+' seconds':s/60+' min'}</option>`).join('')}</select></div>
+  <div class="opt" style="display:block"><label for="lang"><b>Word language</b></label><select id="lang">${LANGS.map(([k,n])=>`<option value="${k}"${S.lang===k?' selected':''}>${n}</option>`).join('')}</select><span>Players can still switch language on their own card.</span></div>
   <button class="go" id="start" type="button"${n<3||!words?' disabled':''}>${n<3?'Add at least 3 players':!words?'Pick a category':'Deal the roles'}</button>
   ${Object.keys(S.scores).length?board():''}
   </div>`;
@@ -187,8 +197,9 @@ deal(){
   const dots=`<div class="dots">${g.roles.map((_,i)=>`<i class="${i<=g.deal?'on':''}"></i>`).join('')}</div>`;
   if(!g.shown)return `<div class="stage"><div class="pass"><p class="m">Pass the phone to</p><div class="big">${esc(r.n)}</div><p class="m">Make sure nobody else can see the screen.</p></div>
     <button class="go" id="show" type="button">I'm ${esc(r.n)}, show me</button>${dots}</div>`;
-  const imp=r.imp&&!S.cousin, word=r.imp?g.cousin:g.word;
-  return `<div class="stage"><div class="secret ${imp?'imp':'civ'}">${imp?`<small>${esc(r.n)}, you are the</small><div class="big">Imposter</div><small>Category: <b>${esc(g.cat)}</b>. Blend in and figure out the word.</small>`:`<small>${esc(r.n)}, the secret word is</small>${big(word)}<small>Category: ${esc(g.cat)}</small>`}</div>
+  const imp=r.imp&&!S.cousin, word=r.imp?g.cousin:g.word, l=g.view||S.lang, u=UI[l];
+  return `<div class="stage"><div class="chips langs" role="group" aria-label="Language">${LANGS.map(([k,n])=>`<button type="button" class="chip" data-lang="${k}" aria-pressed="${l===k}">${n}</button>`).join('')}</div>
+  <div class="secret ${imp?'imp':'civ'}" lang="${l}">${imp?`<small>${esc(u.you(r.n))}</small><div class="big">${u.imp}</div><small>${u.cat}: <b>${esc(tw(g.cat,l))}</b>. ${u.blend}</small>`:`<small>${esc(u.sec(r.n))}</small>${big(tw(word,l))}<small>${u.cat}: ${esc(tw(g.cat,l))}</small>`}</div>
   <button class="go" id="hide" type="button">${last?'Hide and start the round':'Hide and pass on'}</button>${dots}</div>`;
 },
 clue(){
@@ -217,13 +228,13 @@ reveal(){
 guess(){
   const g=S.g,r=g.roles[g.last];
   if(!g.peek)return `<div class="stage"><h2 class="t">Last chance</h2><p class="m">${esc(r.n)}, say your guess for the secret word out loud. Then tap below to check.</p><button class="go" id="peek" type="button">Show the secret word</button></div>`;
-  return `<div class="stage"><div class="secret civ"><small>The secret word was</small>${big(g.word)}</div><p class="m">Did ${esc(r.n)} get it?</p>
+  return `<div class="stage"><div class="secret civ"><small>The secret word was</small>${big(tw(g.word,S.lang))}</div><p class="m">Did ${esc(r.n)} get it?</p>
   <div class="split"><button type="button" id="gyes" class="alt">Yes, imposters win</button><button type="button" id="gno" class="alt">No, play on</button></div></div>`;
 },
 end(){
   const g=S.g,civ=g.winner==='civ';
   return `<section class="hero">${civ?civFace:face('sly')}<h2>${civ?'Civilians win':'Imposters win'}</h2><p>${esc(g.how)}</p></section>
-  <div class="stage"><div class="secret civ"><small>The secret word was</small>${big(g.word)}<small>${esc(g.cat)}${S.cousin?' · imposters had: '+esc(g.cousin):''}</small></div>
+  <div class="stage"><div class="secret civ"><small>The secret word was</small>${big(tw(g.word,S.lang))}<small>${esc(tw(g.cat,S.lang))}${S.cousin?' · imposters had: '+esc(tw(g.cousin,S.lang)):''}</small></div>
   <table><thead><tr><th>Player</th><th>Role</th></tr></thead><tbody>${g.roles.map(r=>`<tr><td>${esc(r.n)}${r.out?' (out)':''}</td><td><span class="tag ${r.imp?'imp':'civ'}">${r.imp?'Imposter':'Civilian'}</span></td></tr>`).join('')}</tbody></table>
   ${board()}
   <button class="go" id="again" type="button">Play again with the same players</button>
@@ -247,11 +258,12 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const g=S.g;
   if(b.dataset.del!=null)return set(()=>{readPlayers();S.players.splice(+b.dataset.del,1)});
   if(b.dataset.cat)return set(()=>{readPlayers();const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):S.cats.concat(c)});
+  if(b.dataset.lang)return set(()=>{g.view=b.dataset.lang});
   if(b.dataset.pick!=null)return set(()=>{g.sel=+b.dataset.pick});
   switch(b.id){
     case'add':set(()=>{readPlayers();S.players.push('')});setTimeout(()=>{const i=$('#p'+(S.players.length-1));i&&i.focus()});break;
     case'start':set(()=>{readPlayers();start()});break;
-    case'show':set(()=>{g.shown=true});break;
+    case'show':set(()=>{g.shown=true;g.view=S.lang});break;
     case'hide':set(()=>{g.shown=false;if(g.deal<g.roles.length-1)g.deal++;else{S.screen='clue';g.left=S.secs}});break;
     case'tgo':if(running){stopTimer();g.left=left;save()}else{running=true;tick=setInterval(()=>{left=Math.max(0,left-1);g.left=left;if(!left){stopTimer();save()}drawTimer()},1000)}drawTimer();break;
     case'treset':stopTimer();left=S.secs;g.left=left;save();drawTimer();break;
@@ -279,6 +291,7 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='imps')set(()=>{readPlayers();S.imps=t.value});
+  if(t.id==='lang')set(()=>{readPlayers();S.lang=t.value});
   if(t.id==='secs')set(()=>{readPlayers();S.secs=+t.value});
   if(t.id==='cousin'){S.cousin=t.checked;save()}
   if(t.id==='guess'){S.guess=t.checked;save()}
