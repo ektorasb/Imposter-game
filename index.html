@@ -23,7 +23,9 @@ body{margin:0;background:var(--red);color:var(--ink);font:16px/1.5 Inter,system-
 h1,h2,h3,.big{font-family:"Archivo Black",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
 header{color:#fff;display:flex;align-items:center;gap:12px;padding:calc(14px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) 14px calc(16px + env(safe-area-inset-left));max-width:760px;margin:0 auto}
 header h1{font-size:22px;flex:1}
-header button{background:transparent;color:#fff;border:1px solid #ffffff55;min-height:40px}
+header button{background:transparent;color:#fff;border:1px solid #ffffff55;min-height:44px}
+#snd{width:44px;padding:0;display:grid;place-items:center}#snd[aria-pressed=false]{opacity:.55}
+.ver{text-align:center;color:#ffdfe4;font-size:13px;margin:18px 0 0;opacity:.85}
 main{max-width:760px;margin:0 auto;padding:0 calc(12px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left))}
 .stage{background:var(--bg);border-radius:22px;padding:22px 18px;box-shadow:0 18px 40px #0004}
 .hero{color:#fff;text-align:center;padding:8px 0 18px}
@@ -97,7 +99,7 @@ td.n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
 </style>
 </head>
 <body>
-<header><h1>Imposter</h1><button id="home" type="button">New game</button></header>
+<header><h1>Imposter</h1><button id="snd" type="button" aria-label="Sound" aria-pressed="true"></button><button id="home" type="button">New game</button></header>
 <main id="app"><div class="stage"><p>Loading the game…</p></div></main>
 <script>
 {
@@ -126,12 +128,33 @@ const big=w=>`<div class="big${String(w).length>9?' l':''}">${esc(w)}</div>`;
 const autoImps=n=>n<=5?1:n<=8?2:3;
 const maxImps=n=>Math.max(1,Math.ceil(n/2)-1);
 
-const fresh=()=>({screen:'setup',players:['Alex','Sam','Jordan','Riley','Casey'],cats:CATS.slice(),custom:'',imps:'auto',cousin:false,guess:true,secs:90,lang:'en',scores:{},g:null});
+const fresh=()=>({screen:'setup',players:['Alex','Sam','Jordan','Riley','Casey'],cats:CATS.slice(),custom:'',imps:'auto',cousin:false,guess:true,secs:90,lang:'en',sound:true,scores:{},g:null});
+const VERSION='1.1.0';
 let S;
 
 const face=(mood)=>{const dx=mood==='sly'?5:-3;return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="tb"><path d="M66 118q34-12 68 0l6 50q-40 10-80 0z"/></clipPath></defs><ellipse cx="100" cy="190" rx="60" ry="6" fill="#00000033"/><path d="M84 168l-10 18h-14M116 168l12 16h14" stroke="#1a0307" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M146 92q30-4 38 30q6 34-26 38q-26 2-30-28q-2-30 18-40z" fill="#c9a26b"/><path d="M144 94q6-10 14-4" stroke="#8a6a3a" stroke-width="5" fill="none" stroke-linecap="round"/><text x="158" y="140" font-family="Archivo Black,sans-serif" font-size="30" fill="#7a1022" text-anchor="middle">?</text><path d="M66 118q34-12 68 0l6 50q-40 10-80 0z" fill="#fff"/><g clip-path="url(#tb)" fill="#1a0307"><rect x="50" y="126" width="100" height="8"/><rect x="50" y="142" width="100" height="8"/><rect x="50" y="158" width="100" height="8"/></g><path d="M132 124q14-8 18-26" stroke="#1a0307" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="100" cy="76" r="44" fill="#ffd9b3"/><path d="M56 66q4-46 44-46t44 46z" fill="#2b2b36"/><rect x="54" y="58" width="92" height="14" rx="7" fill="#3f3f4f"/><circle cx="100" cy="18" r="8" fill="#a3182f"/><path d="M54 80q46-14 92 0q2 18-14 20q-16 2-32-8q-16 10-32 8q-16-2-14-20z" fill="#1a0307"/><path d="M142 84l18-6M142 90l16 4" stroke="#1a0307" stroke-width="5" stroke-linecap="round"/><ellipse cx="80" cy="86" rx="10" ry="${mood==='sly'?5:8}" fill="#fff"/><ellipse cx="118" cy="86" rx="10" ry="${mood==='sly'?5:8}" fill="#fff"/><circle cx="${80+dx}" cy="87" r="4.5" fill="#1a0307"/><circle cx="${118+dx}" cy="87" r="4.5" fill="#1a0307"/><path d="M84 106q16 12 34 0" stroke="#7a1022" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68 124q-16 0-20-14" stroke="#1a0307" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="48" cy="106" r="8" fill="#ffd9b3"/></svg>`};
 const civFace=`<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="70" fill="#fff3c4"/><circle cx="76" cy="92" r="9" fill="#3a2a00"/><circle cx="124" cy="92" r="9" fill="#3a2a00"/><path d="M72 124q28 22 56 0" stroke="#3a2a00" stroke-width="7" fill="none" stroke-linecap="round"/></svg>`;
 
+// Sounds are made with the Web Audio API, so there are no audio files to load.
+let ac=null;
+function tone(f,dur,{type='sine',vol=.15,at=0,to=null}={}){
+  const t=ac.currentTime+at,o=ac.createOscillator(),gn=ac.createGain();
+  o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
+  gn.gain.setValueAtTime(0,t);gn.gain.linearRampToValueAtTime(vol,t+.005);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+dur+.02);
+}
+const SFX={
+  tap:()=>tone(520,.08,{type:'triangle',vol:.18,to:780}),
+  go:()=>{tone(660,.09,{type:'triangle',vol:.16});tone(990,.14,{type:'triangle',vol:.16,at:.07})},
+  tick:()=>tone(left<=3?1400:1000,.04,{type:'square',vol:.05}),
+  ding:()=>{tone(1568,2.2,{vol:.22});tone(3136,1.2,{vol:.06});tone(2350,1.6,{vol:.05})},
+  reveal:()=>{tone(392,.18,{type:'triangle',vol:.16});tone(523,.18,{type:'triangle',vol:.16,at:.12});tone(784,.3,{type:'triangle',vol:.16,at:.24})},
+  mad:()=>[330,311,294,277].forEach((f,i)=>tone(f,.35,{type:'sawtooth',vol:.07,at:i*.22}))
+};
+function sfx(k){
+  if(!S.sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();SFX[k]()}catch(e){}
+}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function set(fn){fn&&fn();save();render()}
 
@@ -174,7 +197,7 @@ function start(){
 function alive(){return S.g.roles.filter(r=>!r.out)}
 function pickStarter(){const a=alive();return S.g.roles.indexOf(a[Math.random()*a.length|0])}
 function check(){
-  if(S.g.mad){if(alive().length>2)return false;const g=S.g;g.winner='mad';g.how='Everyone had a different word. There were no imposters.';alive().forEach(r=>S.scores[r.n]=(S.scores[r.n]||0)+0.5);S.screen='end';return true}
+  if(S.g.mad){if(alive().length>2)return false;const g=S.g;g.winner='mad';g.how='Everyone had a different word. There were no imposters.';alive().forEach(r=>S.scores[r.n]=(S.scores[r.n]||0)+0.5);S.screen='end';setTimeout(()=>sfx('mad'),250);return true}
   const a=alive(),i=a.filter(r=>r.imp).length,c=a.length-i;
   if(i===0)return end('civ','Every imposter was caught.');
   if(i>=c)return end('imp','The imposters now match or outnumber the civilians.');
@@ -212,7 +235,7 @@ setup(){
   <div class="opt" style="display:block"><label for="lang"><b>Word language</b></label><select id="lang">${LANGS.map(([k,n])=>`<option value="${k}"${S.lang===k?' selected':''}>${n}</option>`).join('')}</select><span>Players can still switch language on their own card.</span></div>
   <button class="go" id="start" type="button"${n<3||!words?' disabled':''}>${n<3?'Add at least 3 players':!words?'Pick a category':'Deal the roles'}</button>
   ${Object.keys(S.scores).length?board():''}
-  </div>`;
+  </div><p class="ver">Version ${VERSION}</p>`;
 },
 deal(){
   const g=S.g,r=g.roles[g.deal],last=g.deal===g.roles.length-1;
@@ -274,16 +297,22 @@ function board(){
   return `<h3>Scoreboard</h3><p class="note">One point to each player on the winning side.</p><table><tbody>${rows.map(([n,s])=>`<tr><td>${esc(n)}</td><td class="n">${s}</td></tr>`).join('')}</tbody></table><button type="button" class="alt" id="clear">Reset scores</button>`;
 }
 
+function drawSnd(){
+  const sb=$('#snd');sb.setAttribute('aria-pressed',S.sound);sb.innerHTML=S.sound?'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path style="display:none" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>';sb.title=S.sound?'Sound on':'Sound off';
+}
 function render(){
   if(S.screen!=='clue')stopTimer();
   $('#app').innerHTML=V[S.screen]();
   $('#home').hidden=S.screen==='setup';
+  drawSnd();
   if(S.screen==='clue'){if(!running)left=S.g.left??S.secs;drawTimer()}
   window.scrollTo(0,0);
 }
 
 document.addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const g=S.g;
+  if(b.id==='snd'){S.sound=!S.sound;save();drawSnd();sfx('tap');return}
+  sfx(b.id==='show'?'reveal':b.classList.contains('go')?'go':'tap');
   if(b.dataset.del!=null)return set(()=>{readPlayers();S.players.splice(+b.dataset.del,1)});
   if(b.dataset.cat)return set(()=>{readPlayers();const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):S.cats.concat(c)});
   if(b.dataset.lang)return set(()=>{g.view=b.dataset.lang});
@@ -293,7 +322,7 @@ document.addEventListener('click',e=>{
     case'start':set(()=>{readPlayers();start()});break;
     case'show':set(()=>{g.shown=true;g.view=S.lang});break;
     case'hide':set(()=>{g.shown=false;if(g.deal<g.roles.length-1)g.deal++;else{S.screen='clue';g.left=S.secs}});break;
-    case'tgo':if(running){stopTimer();g.left=left;save()}else{running=true;tick=setInterval(()=>{left=Math.max(0,left-1);g.left=left;if(!left){stopTimer();save()}drawTimer()},1000)}drawTimer();break;
+    case'tgo':if(running){stopTimer();g.left=left;save()}else{running=true;tick=setInterval(()=>{left=Math.max(0,left-1);g.left=left;if(left&&left<=10)sfx('tick');if(!left){stopTimer();save();sfx('ding')}drawTimer()},1000)}drawTimer();break;
     case'treset':stopTimer();left=S.secs;g.left=left;save();drawTimer();break;
     case'tovote':set(()=>{g.sel=null;S.screen='vote'});break;
     case'back':set(()=>{S.screen='clue'});break;
