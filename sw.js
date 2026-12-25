@@ -1,7 +1,7 @@
 // Offline support.
 // The page itself is fetched network-first, so a new version shows up on the next open when online.
 // Icons and other files are served from the cache and refreshed in the background.
-const CACHE = 'imposter-1.1.1';
+const CACHE = 'imposter-1.2.0';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
