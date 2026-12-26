@@ -49,6 +49,8 @@ textarea{min-height:90px}
 .x{width:48px;padding:0;flex:none;font-size:20px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:44px;border:2px solid var(--line);background:var(--card)}
+.catall{margin-bottom:12px}.catall button{margin-top:0}.catall button:disabled{opacity:.4;cursor:default}
+.chip[aria-pressed=true]::before{content:'✓ '}
 .chip[aria-pressed=true]{background:var(--red2);border-color:var(--red2);color:#fff}
 .opt{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
 .opt input{width:24px;min-height:24px;height:24px;flex:none;accent-color:var(--red2);margin-top:2px}
@@ -135,7 +137,7 @@ const autoImps=n=>n<=5?1:n<=8?2:3;
 const maxImps=n=>Math.max(1,Math.ceil(n/2)-1);
 
 const fresh=()=>({screen:'setup',players:['Alex','Sam','Jordan','Riley','Casey'],cats:CATS.slice(),custom:'',imps:'auto',cousin:false,guess:true,secs:90,lang:'en',sound:true,scores:{},g:null});
-const VERSION='1.2.1';
+const VERSION='1.2.2';
 let S;
 
 const face=(mood)=>{const dx=mood==='sly'?5:-3;return `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="tb"><path d="M66 118q34-12 68 0l6 50q-40 10-80 0z"/></clipPath></defs><ellipse cx="100" cy="190" rx="60" ry="6" fill="#00000033"/><path d="M84 168l-10 18h-14M116 168l12 16h14" stroke="#1a0307" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/><path d="M146 92q30-4 38 30q6 34-26 38q-26 2-30-28q-2-30 18-40z" fill="#c9a26b"/><path d="M144 94q6-10 14-4" stroke="#8a6a3a" stroke-width="5" fill="none" stroke-linecap="round"/><text x="158" y="140" font-family="Archivo Black,sans-serif" font-size="30" fill="#7a1022" text-anchor="middle">?</text><path d="M66 118q34-12 68 0l6 50q-40 10-80 0z" fill="#fff"/><g clip-path="url(#tb)" fill="#1a0307"><rect x="50" y="126" width="100" height="8"/><rect x="50" y="142" width="100" height="8"/><rect x="50" y="158" width="100" height="8"/></g><path d="M132 124q14-8 18-26" stroke="#1a0307" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="100" cy="76" r="44" fill="#ffd9b3"/><path d="M56 66q4-46 44-46t44 46z" fill="#2b2b36"/><rect x="54" y="58" width="92" height="14" rx="7" fill="#3f3f4f"/><circle cx="100" cy="18" r="8" fill="#a3182f"/><path d="M54 80q46-14 92 0q2 18-14 20q-16 2-32-8q-16 10-32 8q-16-2-14-20z" fill="#1a0307"/><path d="M142 84l18-6M142 90l16 4" stroke="#1a0307" stroke-width="5" stroke-linecap="round"/><ellipse cx="80" cy="86" rx="10" ry="${mood==='sly'?5:8}" fill="#fff"/><ellipse cx="118" cy="86" rx="10" ry="${mood==='sly'?5:8}" fill="#fff"/><circle cx="${80+dx}" cy="87" r="4.5" fill="#1a0307"/><circle cx="${118+dx}" cy="87" r="4.5" fill="#1a0307"/><path d="M84 106q16 12 34 0" stroke="#7a1022" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M68 124q-16 0-20-14" stroke="#1a0307" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="48" cy="106" r="8" fill="#ffd9b3"/></svg>`};
@@ -240,7 +242,8 @@ setup(){
   <div class="facts"><div><b>${n}</b><span>players</span></div><div><b>${k||'–'}</b><span>imposter${k===1?'':'s'}</span></div><div><b>${words}</b><span>new words</span></div></div>
   <label class="note" for="imps">Imposters</label>
   <select id="imps"><option value="auto"${S.imps==='auto'?' selected':''}>Automatic (1 for 3–5, 2 for 6–8, 3 for 9–12)</option>${[1,2,3,4].filter(x=>x<=maxImps(Math.max(n,3))).map(x=>`<option value="${x}"${S.imps==x?' selected':''}>${x}</option>`).join('')}</select>
-  <h3>Categories</h3>
+  <h3>Categories</h3><p class="m">Tap to choose which ones to play. ${S.cats.length} of ${CATS.length} picked.</p>
+  <div class="split catall"><button type="button" class="alt" id="catall"${S.cats.length===CATS.length?' disabled':''}>Select all</button><button type="button" class="alt" id="catnone"${S.cats.length?'':' disabled'}>Clear all</button></div>
   <div class="chips">${CATS.map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${S.cats.includes(c)}">${c}</button>`).join('')}</div>
   <h3>Your own words</h3>
   <textarea id="custom" placeholder="One per line. Add a close-cousin word after a comma, like: Coffee, Tea">${esc(S.custom)}</textarea>
@@ -322,7 +325,8 @@ function render(){
   $('#home').hidden=S.screen==='setup';
   drawSnd();
   if(S.screen==='clue'){if(!running)left=S.g.left??S.secs;drawTimer()}
-  window.scrollTo(0,0);
+  if(render.last!==S.screen+(S.g?S.g.deal+''+S.g.shown:''))window.scrollTo(0,0);
+  render.last=S.screen+(S.g?S.g.deal+''+S.g.shown:'');
 }
 
 document.addEventListener('click',e=>{
@@ -330,6 +334,8 @@ document.addEventListener('click',e=>{
   if(b.id==='snd'){S.sound=!S.sound;save();drawSnd();sfx('tap');return}
   sfx(b.id==='show'?'reveal':b.classList.contains('go')?'go':'tap');
   if(b.dataset.del!=null)return set(()=>{readPlayers();S.players.splice(+b.dataset.del,1)});
+  if(b.id==='catall')return set(()=>{readPlayers();S.cats=CATS.slice()});
+  if(b.id==='catnone')return set(()=>{readPlayers();S.cats=[]});
   if(b.dataset.cat)return set(()=>{readPlayers();const c=b.dataset.cat;S.cats=S.cats.includes(c)?S.cats.filter(x=>x!==c):S.cats.concat(c)});
   if(b.dataset.lang)return set(()=>{g.view=b.dataset.lang});
   if(b.dataset.pick!=null)return set(()=>{g.sel=+b.dataset.pick});
